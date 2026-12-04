@@ -1,45 +1,37 @@
-# Deploy
+# #StudioLouie Documents
 
-https://andcreate.github.io/vdc/
+#StudioLouie のアセットの使い方をまとめたドキュメントサイトです。[Fumadocs](https://fumadocs.dev/)（Next.js の静的書き出し）で作り、GitHub Pages で公開しています。
 
-# Website
+公開先：https://andcreate.github.io/vdc/
 
-This website is built using [Docusaurus](https://docusaurus.io/), a modern static website generator.
+## 使い方
 
-### Installation
+Node.js 20.9 以上が必要です。
 
-```
-$ yarn
-```
-
-### Local Development
-
-```
-$ yarn start
+```bash
+npm install
+npm run dev     # http://localhost:3000/vdc/ja
+npm run build   # out/ に静的ファイルを書き出す
 ```
 
-This command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.
+`main` に push すると、`.github/workflows/deploy.yml` が `out/` を GitHub Pages にデプロイします。
 
-### Build
+## ページを書く
 
-```
-$ yarn build
-```
+ページは `content/docs/` に MDX で置きます。
 
-This command generates static content into the `build` directory and can be served using any static contents hosting service.
+- 日本語が既定です。韓国語と英語は、同じ場所に `ファイル名.ko.mdx`、`ファイル名.en.mdx` を置きます。訳が無いページは日本語で表示されます。
+- サイドバーのフォルダ名と並び順は、各フォルダの `meta.json`（言語別は `meta.ko.json` など）で決めます。
+- 書き方は [Markdown](https://fumadocs.dev/docs/next/markdown) と [Page Conventions](https://fumadocs.dev/docs/next/page-conventions) を見てください。
 
-### Deployment
+## 構成
 
-Using SSH:
+| 場所 | 中身 |
+| --- | --- |
+| `app/[lang]/` | トップページと docs のルート（`/ja`、`/ko`、`/en`） |
+| `lib/i18n.ts` | 言語の設定 |
+| `lib/layout.shared.tsx` | ナビの項目と UI の訳語 |
+| `public/` | 画像などの静的ファイル。`public/index.html` は `/vdc/` から `/vdc/ja` へ転送する |
+| `archive/docusaurus/` | 移行前の Docusaurus 一式（ビルドには含まれない） |
 
-```
-$ USE_SSH=true yarn deploy
-```
-
-Not using SSH:
-
-```
-$ GIT_USER=<Your GitHub username> yarn deploy
-```
-
-If you are using GitHub pages for hosting, this command is a convenient way to build the website and push to the `gh-pages` branch.
+`/vdc` 配下で配信するため、`next.config.mjs` に `basePath` を入れています。`<img>` のように `next/link` を通らない URL には、`lib/shared.ts` の `basePath` を付けてください。
